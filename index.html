@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn German with Rafi - Nominativ vs. Akkusativ</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1e1b4b;
+            --light: #f8fafc;
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #fef2f2 0%, #f5f3ff 100%);
+            color: var(--dark);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--card-shadow);
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            box-sizing: border-box;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .header-badge {
+            background: var(--primary-gradient);
+            color: white;
+            text-align: center;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            width: fit-content;
+            margin: 0 auto 15px auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark);
+            margin: 0 0 5px 0;
+            font-size: 1.9rem;
+            font-weight: 800;
+        }
+
+        .insta-sub {
+            text-align: center;
+            font-weight: 600;
+            color: #6366f1;
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            background-color: #e2e8f0;
+            border-radius: 20px;
+            height: 10px;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: var(--primary-gradient);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .question-box {
+            background-color: var(--light);
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .sentence {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+        }
+
+        .translation {
+            font-size: 1rem;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            border: 2px solid #e2e8f0;
+            background-color: white;
+            color: var(--dark);
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 1.15rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: #6366f1;
+            background-color: #f5f3ff;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn.correct {
+            background-color: #ecfdf5 !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn.wrong {
+            background-color: #fef2f2 !important;
+            border-color: var(--danger) !important;
+            color: var(--danger) !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
+        }
+
+        .feedback-box {
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: none;
+            line-height: 1.6;
+            font-size: 0.98rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback-box strong {
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .feedback-box.correct {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            display: block;
+        }
+
+        .feedback-box.wrong {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            display: block;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(30, 27, 75, 0.2);
+        }
+
+        .next-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 900;
+            margin: 25px 0;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instagram-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff0f6 100%);
+            border: 2px dashed #f472b6;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 30px 0;
+        }
+
+        .instagram-card h3 {
+            margin-top: 0;
+            color: #be185d;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .instagram-card p {
+            font-size: 1rem;
+            color: #4c0519;
+            line-height: 1.5;
+            margin: 8px 0;
+        }
+
+        .tag-line {
+            font-weight: 700;
+            color: #db2777;
+            font-size: 1.1rem;
+            margin-top: 15px !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="quiz-section">
+        <div class="header-badge">A1 Grammatik-Quiz</div>
+        <h1>Nominativ vs. Akkusativ</h1>
+        <div class="insta-sub">Learn German with Rafi 🇩🇪</div>
+        
+        <div class="progress-wrapper">
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            <div class="stats">
+                <span id="question-number">1/50</span>
+            </div>
+        </div>
+
+        <div class="question-box">
+            <div id="sentence" class="sentence">Loading...</div>
+            <div id="translation" class="translation">...</div>
+        </div>
+
+        <div id="options" class="options-container"></div>
+
+        <div id="feedback" class="feedback-box"></div>
+
+        <button id="next-button" class="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+
+    <div id="result-section" class="result-screen">
+        <div class="header-badge">Geschafft! 🎉</div>
+        <h2>Quiz Completed!</h2>
+        <p>To my lovely Insta family, here is your final score:</p>
+        <div class="final-score" id="final-score">0 / 50</div>
+        <p id="performance-msg" style="font-size: 1.1rem; font-weight: 600; padding: 0 20px;"></p>
+        
+        <div class="instagram-card">
+            <h3>Learn German with Rafi</h3>
+            <p>I hope this interactive game helped clear your confusion between the Nominativ and Akkusativ cases!</p>
+            <p>Take a screenshot of your score, share it on your stories, and tag me!</p>
+            <p class="tag-line">Let's grow together, step by step. @Rafikul Islam</p>
+        </div>
+        
+        <button class="btn" style="width: 100%; background: var(--dark); color: white;" onclick="resetGame()">Play Again 🔥</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { s: "Das ist ______ Hund.", t: "This is a dog.", o: ["ein", "einen"], a: 0, e: "<b>Noun:</b> der Hund (Masculine).<br><b>Analysis:</b> The verb 'sein' (das ist) links the subject to a complement. This requires the <b>Nominativ</b> case. The masculine indefinite article in Nominativ remains <b>ein</b>." },
+    { s: "Ich habe ______ Brief.", t: "I have a letter.", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Brief (Masculine).<br><b>Analysis:</b> The verb 'haben' takes a direct object in the <b>Akkusativ</b> case. The masculine article 'ein' transforms and gets the <b>-en</b> ending, making it <b>einen</b>." },
+    { s: "Hier steht ______ Couch.", t: "Here stands a couch.", o: ["eine", "einen"], a: 0, e: "<b>Noun:</b> die Couch (Feminine).<br><b>Analysis:</b> The couch is the subject performing the action of standing, which triggers the <b>Nominativ</b> case. Feminine singular uses <b>eine</b>." },
+    { s: "Ich suche ______ Tasche.", t: "I am looking for a bag.", o: ["eine", "einen"], a: 0, e: "<b>Noun:</b> die Tasche (Feminine).<br><b>Analysis:</b> The verb 'suchen' triggers the <b>Akkusativ</b> case for its direct object. Crucially, feminine articles (die/eine) do not alter their spelling or endings between Nominativ and Akkusativ." },
+    { s: "Das ist ______ Motorrad.", t: "This is a motorcycle.", o: ["ein", "einen"], a: 0, e: "<b>Noun:</b> das Motorrad (Neutral).<br><b>Analysis:</b> Used with 'das ist' (Nominativ). Neutral singular nouns use the indefinite article <b>ein</b>." },
+    { s: "Ich fahre ______ Auto.", t: "I drive a car.", o: ["ein", "einen"], a: 0, e: "<b>Noun:</b> das Auto (Neutral).<br><b>Analysis:</b> The verb 'fahren' takes an <b>Akkusativ</b> object. Neutral articles (das/ein) remain perfectly unchanged in the Akkusativ case." },
+    { s: "Wo ist ______ Rucksack?", t: "Where is the backpack?", o: ["der", "den"], a: 0, e: "<b>Noun:</b> der Rucksack (Masculine).<br><b>Analysis:</b> The question asks for the location of the subject. Subjects are always in the <b>Nominativ</b> case, meaning masculine uses <b>der</b>." },
+    { s: "Ich finde ______ Schlüssel nicht.", t: "I cannot find the key.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Schlüssel (Masculine).<br><b>Analysis:</b> The verb 'finden' requires a direct object in the <b>Akkusativ</b> case. The masculine definite article <b>der</b> systematically shifts to <b>den</b>." },
+    { s: "______ Apfel schmeckt süß.", t: "The apple tastes sweet.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Apfel (Masculine).<br><b>Analysis:</b> The apple is the primary subject of the sentence experiencing the taste. Subjects mandate the <b>Nominativ</b> case, hence <b>Der</b>." },
+    { s: "Er isst ______ Kuchen.", t: "He is eating the cake.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Kuchen (Masculine).<br><b>Analysis:</b> The verb 'essen' acts on a direct object. This requires the <b>Akkusativ</b> case, driving the masculine conversion from 'der' to <b>den</b>." },
+    { s: "______ Lehrerin erklärt die Grammatik.", t: "The female teacher explains the grammar.", o: ["Die", "Den"], a: 0, e: "<b>Noun:</b> die Lehrerin (Feminine).<br><b>Analysis:</b> The teacher is the subject executing the action of explaining (<b>Nominativ</b>). Feminine definite article is <b>Die</b>." },
+    { s: "Ich sehe ______ Arzt.", t: "I see the doctor.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Arzt (Masculine).<br><b>Analysis:</b> The verb 'sehen' triggers the <b>Akkusativ</b> case for what or whom you see. The masculine 'der' drops its base form and turns into <b>den</b>." },
+    { s: "Das Kind besitzt ______ Fahrrad.", t: "The child owns a bicycle.", o: ["ein", "einen"], a: 0, e: "<b>Noun:</b> das Fahrrad (Neutral).<br><b>Analysis:</b> The verb 'besitzen' (to own) sets up an Akkusativ structure. However, neutral singular forms (das/ein) never change their endings in the Akkusativ case." },
+    { s: "______ Rock ist zu teuer.", t: "The skirt is too expensive.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Rock (Masculine).<br><b>Analysis:</b> The skirt is the subject being described in this sentence. The subject is locked to the <b>Nominativ</b> case, giving us <b>Der</b>." },
+    { s: "Wir kaufen ______ Spiegel.", t: "We are buying the mirror.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Spiegel (Masculine).<br><b>Analysis:</b> 'Kaufen' always dictates a dynamic direct object in the <b>Akkusativ</b> case. The masculine article alters to <b>den</b>." },
+    { s: "______ Teppich sieht modern aus.", t: "The carpet looks modern.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Teppich (Masculine).<br><b>Analysis:</b> The carpet is the subject that 'looks modern' (Nominativ). Therefore, the original masculine definite article <b>Der</b> is correct." },
+    { s: "Hast du ______ Reisepass dabei?", t: "Do you have your passport with you?", o: ["dein", "deinen"], a: 1, e: "<b>Noun:</b> der Reisepass (Masculine).<br><b>Analysis:</b> The presence of the verb 'haben' maps out an <b>Akkusativ</b> case action. The possessive pronoun 'dein' gains the masculine Akkusativ suffix to form <b>deinen</b>." },
+    { s: "______ Handy liegt auf dem Tisch.", t: "The cell phone is lying on the table.", o: ["Das", "Den"], a: 0, e: "<b>Noun:</b> das Handy (Neutral).<br><b>Analysis:</b> The phone is the subject of rest/action (<b>Nominativ</b>). Neutral definite article is <b>Das</b>." },
+    { s: "Ich verstehe ______ Satz nicht.", t: "I don't understand the sentence.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Satz (Masculine).<br><b>Analysis:</b> The transitive verb 'verstehen' creates an <b>Akkusativ</b> demand. This forces the masculine article 'der' to switch over to <b>den</b>." },
+    { s: "______ Zug kommt pünktlich.", t: "The train arrives on time.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Zug (Masculine).<br><b>Analysis:</b> The train is acting out the verb of arriving. This marks it as the sentence subject (<b>Nominativ</b>), requiring <b>Der</b>." },
+    { s: "Wir brauchen ______ Koch.", t: "We need a chef.", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Koch (Masculine).<br><b>Analysis:</b> The verb 'brauchen' translates into needing a direct object in the <b>Akkusativ</b>. The masculine indefinite base 'ein' expands to <b>einen</b>." },
+    { s: "______ Student lernt fleißig.", t: "The male student studies hard.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Student (Masculine).<br><b>Analysis:</b> The student is the action-taker here, categorizing him under the <b>Nominativ</b> case. Masculine singular subject = <b>Der</b>." },
+    { s: "Kennst du ______ Weg?", t: "Do you know the path/way?", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Weg (Masculine).<br><b>Analysis:</b> The verb 'kennen' implies knowing a direct object (<b>Akkusativ</b>). The masculine definite article cleanly jumps from 'der' to <b>den</b>." },
+    { s: "______ Wald ist sehr groß.", t: "The forest is very big.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Wald (Masculine).<br><b>Analysis:</b> The forest is the primary subject evaluated here (<b>Nominativ</b>). Masculine singular stays <b>Der</b>." },
+    { s: "Ich trinke ______ Saft.", t: "I am drinking a juice.", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Saft (Masculine).<br><b>Analysis:</b> 'Trinken' acts physically on the drink, demanding an <b>Akkusativ</b> case assignment. 'Ein' picks up the ending to form <b>einen</b>." },
+    { s: "______ Kaffee ist bitter.", t: "The coffee is bitter.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Kaffee (Masculine).<br><b>Analysis:</b> The coffee acts as the standalone subject (<b>Nominativ</b>), matching perfectly with <b>Der</b>." },
+    { s: "Sie liebt ______ Ehemann.", t: "She loves her husband.", o: ["ihr", "ihren"], a: 1, e: "<b>Noun:</b> der Ehemann (Masculine).<br><b>Analysis:</b> The profound verb 'lieben' takes an <b>Akkusativ</b> target object. The possessive pronoun 'ihr' tracks the masculine adjustment to <b>ihren</b>." },
+    { s: "Das ist ______ Kollege.", t: "That is her/their colleague.", o: ["ihr", "ihren"], a: 0, e: "<b>Noun:</b> der Kollege (Masculine).<br><b>Analysis:</b> Tied to 'Das ist', which strictly reflects a <b>Nominativ</b> framework. The masculine possessive pronoun retains its raw form: <b>ihr</b>." },
+    { s: "Besuchst du ______ Großvater?", t: "Are you visiting your grandfather?", o: ["dein", "deinen"], a: 1, e: "<b>Noun:</b> der Großvater (Masculine).<br><b>Analysis:</b> 'Besuchen' sets an <b>Akkusativ</b> interaction pathway. The masculine possessive base 'dein' gains the requisite inflection to become <b>deinen</b>." },
+    { s: "Wie alt ist ______ Onkel?", t: "How old is your uncle?", o: ["dein", "deinen"], a: 0, e: "<b>Noun:</b> der Onkel (Masculine).<br><b>Analysis:</b> The uncle occupies the role of the sentence subject under an 'ist' predicate (<b>Nominativ</b>), confirming <b>dein</b>." },
+    { s: "Ich koche ______ Suppe.", t: "I am cooking a soup.", o: ["eine", "einen"], a: 0, e: "<b>Noun:</b> die Suppe (Feminine).<br><b>Analysis:</b> Although 'kochen' initializes an Akkusativ property, feminine markers ('die'/'eine') are immune to formal adjustments in Akkusativ, remaining <b>eine</b>." },
+    { s: "______ Salat ist frisch.", t: "The salad is fresh.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Salat (Masculine).<br><b>Analysis:</b> The salad serves as the fundamental subject matter (<b>Nominativ</b>), which pairs with <b>Der</b>." },
+    { s: "Er ruft ______ Techniker an.", t: "He is calling the technician.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Techniker (Masculine).<br><b>Analysis:</b> The separable verb 'anrufen' governs a strict direct object requirement in the <b>Akkusativ</b> case. The masculine definite article becomes <b>den</b>." },
+    { s: "______ Löffel fehlt.", t: "The spoon is missing.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Löffel (Masculine).<br><b>Analysis:</b> The spoon is the subject that is missing. This sets the case profile directly to <b>Nominativ</b>, validating <b>Der</b>." },
+    { s: "Möchtest du ______ Tee?", t: "Would you like a tea?", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Tee (Masculine).<br><b>Analysis:</b> The modal expression 'möchten' controls a direct target entity in the <b>Akkusativ</b> case. This transitions 'ein' directly into <b>einen</b>." },
+    { s: "______ Stift schreibt nicht.", t: "The pen doesn't write.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Stift (Masculine).<br><b>Analysis:</b> The pen is executing (or failing to execute) the main action of writing. It is the core subject (<b>Nominativ</b>), requiring <b>Der</b>." },
+    { s: "Ich bezahle ______ Mantel.", t: "I am paying for the coat.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Mantel (Masculine).<br><b>Analysis:</b> 'Bezahlen' maps its direct payment target directly into the <b>Akkusativ</b> case. The masculine article cleanly slides from 'der' into <b>den</b>." },
+    { s: "______ Pullover ist warm.", t: "The sweater is warm.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Pullover (Masculine).<br><b>Analysis:</b> The sweater functions as the primary subject base (<b>Nominativ</b>) with a descriptive predicate, thus retaining <b>Der</b>." },
+    { s: "Wir sehen ______ Film.", t: "We see a movie.", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Film (Masculine).<br><b>Analysis:</b> The target of visual perception ('sehen') commands an <b>Akkusativ</b> outcome. The masculine dynamic shifts 'ein' into <b>einen</b>." },
+    { s: "______ Fernseher ist kaputt.", t: "The TV is broken.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Fernseher (Masculine).<br><b>Analysis:</b> The television acts as the subject under discussion (<b>Nominativ</b>). Masculine singular uses <b>Der</b>." },
+    { s: "Sie hat ______ Laptop.", t: "She has a laptop.", o: ["ein", "einen"], a: 1, e: "<b>Noun:</b> der Laptop (Masculine).<br><b>Analysis:</b> The possessive verb 'haben' mandates a structural <b>Akkusativ</b> for the item held, rendering the masculine value as <b>einen</b>." },
+    { s: "Ich buche ______ Flug.", t: "I am booking the flight.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Flug (Masculine).<br><b>Analysis:</b> The administrative verb 'buchen' directs its object parameters directly into the <b>Akkusativ</b> case. Masculine 'der' drops down to <b>den</b>." },
+    { s: "______ Briefkasten ist voll.", t: "The mailbox is full.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Briefkasten (Masculine).<br><b>Analysis:</b> The mailbox stands alone as the noun subject component (<b>Nominativ</b>), establishing the exact usage of <b>Der</b>." },
+    { s: "Trägst du ______ Gürtel?", t: "Are you wearing the belt?", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Gürtel (Masculine).<br><b>Analysis:</b> The clothing verb 'tragen' shifts its direct object into the <b>Akkusativ</b> case. The masculine definite article tracks this precisely as <b>den</b>." },
+    { s: "______ Bahnhof ist weit weg.", t: "The train station is far away.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Bahnhof (Masculine).<br><b>Analysis:</b> The station is the subject of location. Subject designation points directly to the <b>Nominativ</b> case: <b>Der</b>." },
+    { s: "Ich putze ______ Spiegel.", t: "I am cleaning the mirror.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Spiegel (Masculine).<br><b>Analysis:</b> 'Putzen' represents a transitive cleaning verb demanding an object assignment in the <b>Akkusativ</b> case. This triggers the alteration to <b>den</b>." },
+    { s: "______ Garten ist wunderschön.", t: "The garden is beautiful.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Garten (Masculine).<br><b>Analysis:</b> The garden sits in the focal subject slot of this descriptive state sentence (<b>Nominativ</b>), confirming <b>Der</b>." },
+    { s: "Er repariert ______ Stuhl.", t: "He is repairing the chair.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Stuhl (Masculine).<br><b>Analysis:</b> The mechanical verb 'reparieren' demands an item targeted by the action (<b>Akkusativ</b>). Masculine 'der' adjusts to <b>den</b>." },
+    { s: "______ Schreibtisch ist aus Holz.", t: "The desk is made of wood.", o: ["Der", "Den"], a: 0, e: "<b>Noun:</b> der Schreibtisch (Masculine).<br><b>Analysis:</b> The desk acts as the semantic subject entity (<b>Nominativ</b>). Masculine singular forms choose <b>Der</b>." },
+    { s: "Ich vergesse ______ Regenschirm oft.", t: "I often forget the umbrella.", o: ["der", "den"], a: 1, e: "<b>Noun:</b> der Regenschirm (Masculine).<br><b>Analysis:</b> The cognitive verb 'vergessen' requires an objective target in the <b>Akkusativ</b> case. The masculine element switches flawlessly over to <b>den</b>." }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+const questionNumberElem = document.getElementById("question-number");
+const sentenceElem = document.getElementById("sentence");
+const translationElem = document.getElementById("translation");
+const optionsContainer = document.getElementById("options");
+const feedbackElem = document.getElementById("feedback");
+const nextButton = document.getElementById("next-button");
+const progressBar = document.getElementById("progress");
+
+function loadQuestion() {
+    feedbackElem.style.display = "none";
+    feedbackElem.className = "feedback-box";
+    nextButton.style.display = "none";
+    
+    let q = questions[currentQuestionIndex];
+    
+    questionNumberElem.innerText = `Frage (Question): ${currentQuestionIndex + 1} / 50`;
+    progressBar.style.width = `${((currentQuestionIndex) / 50) * 100}%`;
+    
+    sentenceElem.innerText = q.s;
+    translationElem.innerText = q.t;
+    
+    optionsContainer.innerHTML = "";
+    q.o.forEach((option, index) => {
+        let btn = document.createElement("button");
+        btn.className = "btn";
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(index);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function checkAnswer(selectedIndex) {
+    let q = questions[currentQuestionIndex];
+    let buttons = optionsContainer.getElementsByClassName("btn");
+    
+    for (let btn of buttons) {
+        btn.disabled = true;
+    }
+    
+    if (selectedIndex === q.a) {
+        score++;
+        buttons[selectedIndex].classList.add("correct");
+        feedbackElem.className = "feedback-box correct";
+        feedbackElem.innerHTML = `<strong>Richtig! (Correct) ✨</strong>${q.e}`;
+    } else {
+        buttons[selectedIndex].classList.add("wrong");
+        buttons[q.a].classList.add("correct");
+        feedbackElem.className = "feedback-box wrong";
+        feedbackElem.innerHTML = `<strong>Falsch! (Incorrect) ❌</strong>${q.e}`;
+    }
+    
+    nextButton.style.display = "block";
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    progressBar.style.width = "100%";
+    document.getElementById("quiz-section").style.display = "none";
+    const resultSection = document.getElementById("result-section");
+    resultSection.style.display = "block";
+    
+    document.getElementById("final-score").innerText = `${score} / 50`;
+    
+    let msg = "";
+    if(score === 50) msg = "Unglaublich! Perfect score! You are completely ready to ace the Goethe A1 exam! 🌟🏆";
+    else if(score >= 40) msg = "Wunderbar! Outstanding result! You understand the shift in masculine objects very well. 🚀";
+    else if(score >= 25) msg = "Gute Arbeit! A solid start, but pay close attention to verbs like haben, finden, and trinken! 📚";
+    else msg = "Keep practicing! Remember, only the MASCULINE (der) changes in the Akkusativ case! You've got this. 💪";
+    
+    document.getElementById("performance-msg").innerText = msg;
+}
+
+function resetGame() {
+    currentQuestionIndex = 0;
+    score = 0;
+    document.getElementById("quiz-section").style.display = "block";
+    document.getElementById("result-section").style.display = "none";
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
